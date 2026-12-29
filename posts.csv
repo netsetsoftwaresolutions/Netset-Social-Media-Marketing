@@ -1,3 +1,27 @@
 id,platform,caption,image,publish_at,status,post_id,error
-1,facebook,"Hello from my automated Page post!",,2027-01-05 18:30,Draft,,
+1,facebook,Hello from my automated Page post!,,2027-01-05 18:30,Draft,,
 2,instagram,"Hello, Instagram! #firstpost",images/hello.jpg,2027-01-05 18:30,Draft,,
+3,facebook,"What if getting ready for a doctor's visit was easier?
+
+AI health assistants can help you:
+✅ Keep track of symptoms and questions
+✅ Remember medicines and appointments
+✅ Understand medical terms in plain language
+
+They don't replace your doctor. They help you walk in better prepared.
+
+Would you use an AI health assistant? Tell us in the comments 👇
+
+#AIHealthAssistant #DigitalHealth #HealthTech",,2026-12-29 17:32,Draft,,
+4,instagram,"Your next doctor's visit, better prepared 🩺🤖
+
+AI health assistants can help you:
+✅ Track symptoms and questions
+✅ Remember medicines and appointments
+✅ Make sense of medical terms
+
+A helper, not a replacement for your doctor.
+
+Would you use one? Comment YES or NO 👇
+
+#AIHealthAssistant #DigitalHealth #HealthTech #AIinHealthcare #HealthcareInnovation",images/ai-health-assistant.jpg,2026-12-29 17:32,Draft,,
