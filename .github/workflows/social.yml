@@ -2,7 +2,7 @@ name: Publish social posts
 
 on:
   push: # runs as soon as you push new posts
-    branches: [main]
+    branches: [posts] # posts and their statuses live here; main stays protected
     paths: ["posts.csv", "images/**"]
   schedule: # publishes Instagram posts when their time arrives
     - cron: "7,22,37,52 * * * *" # every 15 minutes, avoiding the busy start of the hour
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }} # always the newest posts.csv
+          ref: posts # always the newest posts.csv
 
       - name: Find due posts
         id: claim
@@ -43,7 +43,7 @@ jobs:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: python3 post.py publish
+        run: GITHUB_REF_NAME=posts python3 post.py publish # image links point to the posts branch
 
       - name: Save results
         if: always() && steps.claim.outputs.changed == 'true'
