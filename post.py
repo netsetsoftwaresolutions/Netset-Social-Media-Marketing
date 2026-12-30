@@ -69,6 +69,22 @@ def call(method, path, **params):
         raise RuntimeError(f"Meta error {e.code}: {message}") from None
 
 
+def use_page_token():
+    """Swap a system user token for the Page's own token, which Facebook
+    requires for scheduled posts. A Page token also works and is kept."""
+    try:
+        token = call("GET", os.environ["FB_PAGE_ID"],
+                     fields="access_token").get("access_token")
+    except RuntimeError as e:
+        print("Could not look up the Page token:", e)
+        return
+    if token:
+        print(f"::add-mask::{token}")  # keep it hidden in GitHub's logs
+        os.environ["META_PAGE_TOKEN"] = token
+    else:
+        print("Meta returned no Page token: check the system user's Page access")
+
+
 def due_time(row):
     due = datetime.strptime(row["publish_at"], "%Y-%m-%d %H:%M")
     return due.replace(tzinfo=TIMEZONE)
@@ -155,6 +171,8 @@ def publish():
     with open(CLAIMED_FILE) as f:
         claimed = set(json.load(f))
     rows, failed = load(), False
+    if claimed:
+        use_page_token()
     for row in rows:
         if row["id"] not in claimed:
             continue
