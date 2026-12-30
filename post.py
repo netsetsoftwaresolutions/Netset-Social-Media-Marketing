@@ -69,20 +69,53 @@ def call(method, path, **params):
         raise RuntimeError(f"Meta error {e.code}: {message}") from None
 
 
+def describe_token():
+    """Print what the saved token really is, without revealing it."""
+    try:
+        info = call("GET", "debug_token",
+                    input_token=os.environ["META_PAGE_TOKEN"])["data"]
+    except (RuntimeError, KeyError) as e:
+        print("TOKEN CHECK: Meta would not describe this token:", e)
+        return
+    end = info.get("expires_at")
+    print("TOKEN CHECK: type:", info.get("type"),
+          "| app:", info.get("application"),
+          "| valid:", info.get("is_valid"),
+          "| expires:", datetime.fromtimestamp(end, TIMEZONE) if end else "never")
+    scopes = info.get("scopes", [])
+    needed = ["pages_show_list", "pages_read_engagement", "pages_manage_posts",
+              "instagram_basic", "instagram_content_publish"]
+    for name in needed:
+        print("TOKEN CHECK:", name, "OK" if name in scopes else "MISSING")
+
+
 def use_page_token():
     """Swap a system user token for the Page's own token, which Facebook
     requires for scheduled posts. A Page token also works and is kept."""
-    try:
-        token = call("GET", os.environ["FB_PAGE_ID"],
-                     fields="access_token").get("access_token")
-    except RuntimeError as e:
-        print("Could not look up the Page token:", e)
-        return
+    page_id = os.environ["FB_PAGE_ID"].strip()
+    token = None
+    try:  # works for user and system user tokens
+        pages = call("GET", "me/accounts", fields="id,name,access_token",
+                     limit=100)["data"]
+        # Only the count: this log is public
+        print("TOKEN CHECK: Pages this token can use:", len(pages))
+        match = [p for p in pages if p["id"] == page_id]
+        if match:
+            token = match[0].get("access_token")
+        elif pages:
+            print("TOKEN CHECK: FB_PAGE_ID does not match any of these Pages")
+    except (RuntimeError, KeyError):
+        pass  # normal when the secret is already a Page token
+    if not token:
+        try:
+            token = call("GET", page_id, fields="access_token").get("access_token")
+        except RuntimeError as e:
+            print("Could not look up the Page token:", e)
     if token:
         print(f"::add-mask::{token}")  # keep it hidden in GitHub's logs
         os.environ["META_PAGE_TOKEN"] = token
     else:
-        print("Meta returned no Page token: check the system user's Page access")
+        describe_token()
 
 
 def due_time(row):
